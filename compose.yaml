@@ -1,0 +1,15 @@
+services:
+  devrelay-mcp:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8787"
+    env_file:
+      - .env
+    environment:
+      DEVRELAY_TRANSPORT: http
+      DEVRELAY_MCP_HOST: 0.0.0.0
+      DEVRELAY_MCP_PORT: 8787
+      DEVRELAY_DATA_DIR: /var/lib/devrelay
+    volumes:
+      - ./data:/var/lib/devrelay

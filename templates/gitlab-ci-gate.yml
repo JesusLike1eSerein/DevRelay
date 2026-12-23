@@ -1,0 +1,17 @@
+# Copy this job into the code repository's CI after publishing this service's
+# Docker image and setting DEVRELAY_GATE_IMAGE to its immutable image reference.
+# Configure separate masked DEVRELAY_CODE_READ_TOKEN and
+# DEVRELAY_KNOWLEDGE_READ_TOKEN variables, each scoped to its project with read_api.
+# Project access-token bots cannot be added to another project.
+devrelay-issue-gate:
+  stage: .pre
+  image:
+    name: $DEVRELAY_GATE_IMAGE
+    entrypoint: [""]
+  rules:
+    - if: $CI_MERGE_REQUEST_IID
+  variables:
+    DEVRELAY_CONFIG: $CI_PROJECT_DIR/.devrelay/project.json
+  script:
+    - node /app/scripts/ci-gate.mjs
+  allow_failure: false

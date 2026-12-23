@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "gitlabUrl": "https://gitlab.example.com",
+  "project": {
+    "name": "Example project"
+  },
+  "codeRepository": "group/app",
+  "issueProject": "group/app",
+  "knowledgeRepository": "group/knowledge",
+  "knowledgePath": "ecosystem/projects/app",
+  "workflowVersion": 2,
+  "projectManagers": [
+    "project-manager"
+  ],
+  "testReviewers": [
+    "qa-owner"
+  ],
+  "integrationBranch": "develop",
+  "releaseBranch": "main",
+  "autoMergeTesting": false,
+  "requireArtifactManifest": true,
+  "requireTestReport": true,
+  "requireDesignApproval": true,
+  "requireSelfTestRecord": true,
+  "releaseVersion": {
+    "initial": "0.1.0",
+    "bump": "patch",
+    "prefix": "v"
+  },
+  "deployment": {
+    "test": {
+      "driver": "runner-docker",
+      "port": 31000
+    },
+    "production": {
+      "driver": "runner-docker",
+      "port": 32000
+    }
+  },
+  "testCommand": "npm test -- --test-reporter=junit > junit.xml",
+  "junitPath": "junit.xml",
+  "serverUrl": "https://devrelay.example.com/mcp"
+}

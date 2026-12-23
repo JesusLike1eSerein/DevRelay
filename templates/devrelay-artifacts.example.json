@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "commitSha": "0123456789abcdef0123456789abcdef01234567",
+  "images": [
+    {
+      "reference": "registry.example.com/group/app",
+      "tag": "1.2.3-dev.20261124.g0123456789ab",
+      "digest": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+  ],
+  "documents": [
+    {
+      "path": "docs/deployment.md",
+      "url": "https://gitlab.example.com/group/app/-/blob/0123456789abcdef0123456789abcdef01234567/docs/deployment.md"
+    }
+  ]
+}

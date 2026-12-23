@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "gitlabUrl": "https://gitlab.example.com",
+  "project": {
+    "name": "SampleApp"
+  },
+  "codeRepository": "https://gitlab.example.com/example-group/sample-app.git",
+  "issueProject": "example-group/sample-app",
+  "knowledgeRepository": "https://gitlab.example.com/demo-team/demo-knowledge.git",
+  "knowledgePath": "projects/sample-app",
+  "requiredIssueFields": [
+    "issue_open",
+    "triaged",
+    "requirements",
+    "developer",
+    "expected_completion_date",
+    "acceptance_criteria",
+    "test_owner",
+    "test_environment"
+  ],
+  "requireArtifactManifest": true,
+  "requireTestReport": true
+}

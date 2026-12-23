@@ -1,0 +1,20 @@
+node_modules/
+/project.json
+.env
+.env.*
+!.env.example
+coverage/
+data/
+*.log
+
+# Local acceptance artifacts and backups.
+/verification/
+/devrelay.config.json
+/devrelay.config.json.guide.md
+/.devrelay/.runtime/
+*.oci.tar
+
+# IDE/OS-local files.
+.DS_Store
+Thumbs.db
+/.agents/skills/*/references/local-installation.json

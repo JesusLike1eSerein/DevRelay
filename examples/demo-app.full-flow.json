@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "gitlabUrl": "https://gitlab.example.com",
+  "project": {
+    "name": "DevRelay demo"
+  },
+  "codeRepository": "https://gitlab.example.com/demo-team/demo-app.git",
+  "issueProject": "demo-team/demo-app",
+  "knowledgeRepository": "https://gitlab.example.com/demo-team/demo-knowledge.git",
+  "knowledgePath": "projects/demo-app",
+  "requiredIssueFields": [
+    "issue_open",
+    "triaged",
+    "requirements",
+    "developer",
+    "expected_completion_date",
+    "acceptance_criteria",
+    "test_owner",
+    "test_environment"
+  ],
+  "requireArtifactManifest": true,
+  "requireTestReport": true,
+  "projectManagers": [
+    "demo-team"
+  ],
+  "requireDesignApproval": true,
+  "testDispatchMode": "skip",
+  "requireSelfTestRecord": true,
+  "workflowVersion": 2,
+  "integrationBranch": "develop",
+  "releaseBranch": "main",
+  "autoMergeTesting": false,
+  "testReviewers": [
+    "demo-team"
+  ],
+  "releaseVersion": {
+    "initial": "0.1.0",
+    "bump": "patch",
+    "prefix": "v"
+  },
+  "deployment": {
+    "test": {
+      "driver": "runner-docker",
+      "port": 30195,
+      "containerPort": 3000,
+      "healthPath": "/health",
+      "host": "127.0.0.1"
+    },
+    "production": {
+      "driver": "runner-docker",
+      "port": 31195,
+      "containerPort": 3000,
+      "healthPath": "/health",
+      "host": "127.0.0.1"
+    }
+  },
+  "adoptExistingJobs": [
+    "devrelay-gate",
+    "build-image",
+    "record-artifacts"
+  ]
+}

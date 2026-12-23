@@ -1,0 +1,76 @@
+{
+  "projectRoot": "CHANGE_ME_PROJECT_DIRECTORY",
+  "configureGitLab": false,
+  "settings": {
+    "schemaVersion": 1,
+    "gitlabUrl": "http://gitlab.example.com",
+    "project": {
+      "name": "CHANGE_ME_PROJECT_NAME"
+    },
+    "codeRepository": "CHANGE_ME_GROUP/CHANGE_ME_PROJECT",
+    "issueProject": "CHANGE_ME_GROUP/CHANGE_ME_PROJECT",
+    "knowledgeRepository": "CHANGE_ME_GROUP/CHANGE_ME_KNOWLEDGE",
+    "knowledgePath": "projects/CHANGE_ME_PROJECT",
+    "workflowVersion": 2,
+    "projectManagers": [
+      "CHANGE_ME_MANAGER"
+    ],
+    "testReviewers": [
+      "CHANGE_ME_QA"
+    ],
+    "integrationBranch": "develop",
+    "releaseBranch": "main",
+    "autoMergeTesting": false,
+    "requireArtifactManifest": true,
+    "requireTestReport": true,
+    "requireDesignApproval": true,
+    "requireSelfTestRecord": true,
+    "releaseVersion": {
+      "initial": "0.1.0",
+      "bump": "patch",
+      "prefix": "v"
+    },
+    "deployment": {
+      "test": {
+        "driver": "runner-docker",
+        "host": "CHANGE_ME_TEST_HOST",
+        "port": 31000,
+        "containerPort": 3000,
+        "healthPath": "/health"
+      },
+      "production": {
+        "driver": "runner-docker",
+        "host": "CHANGE_ME_PRODUCTION_HOST",
+        "port": 32000,
+        "containerPort": 3000,
+        "healthPath": "/health"
+      }
+    },
+    "testCommand": "node --test --test-reporter=junit > junit.xml",
+    "testImage": "node:22.19.0-alpine",
+    "junitPath": "junit.xml",
+    "knowledgeReadPaths": [
+      "shared"
+    ],
+    "requireIssueCases": true,
+    "workflow": {
+      "releaseMode": "branch-promotion",
+      "nodes": {
+        "issue": true,
+        "knowledgeRead": true,
+        "design": true,
+        "designApproval": true,
+        "selfTest": true,
+        "knowledgeUpdate": true,
+        "knowledgeApproval": true,
+        "codeReview": true,
+        "handoff": true,
+        "acceptance": true,
+        "release": true
+      }
+    },
+    "knowledgeOutput": {
+      "mode": "builtin"
+    }
+  }
+}
