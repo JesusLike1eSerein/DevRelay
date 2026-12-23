@@ -1,0 +1,211 @@
+# Generated cloud stages; project-specific commands remain in the root CI.
+variables:
+  DEVRELAY_SELF_TEST_IMAGE: "node:22.19.0-alpine"
+  DEVRELAY_CONFIG: "$CI_PROJECT_DIR/.devrelay/flow.json"
+  DEVRELAY_INTEGRATION_BRANCH: "develop"
+  DEVRELAY_RELEASE_BRANCH: "main"
+
+devrelay-gate:
+  stage: check
+  image: node:22.19.0-alpine
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+  script:
+    - node ci/devrelay/scripts/ci-gate.mjs
+  artifacts:
+    paths: [devrelay-review.json]
+    expire_in: 90 days
+
+.devrelay-cloud:
+  image: node:22.19.0-alpine
+  variables:
+    DEVRELAY_CONFIG: "$CI_PROJECT_DIR/.devrelay/flow.json"
+
+devrelay-self-test:
+  extends: .devrelay-cloud
+  stage: test
+  image: "$DEVRELAY_SELF_TEST_IMAGE"
+  rules:
+    - if: '$DEVRELAY_SELF_TEST_ONLY == "1" && $CI_PIPELINE_SOURCE == "api"'
+  script:
+    - node ci/devrelay/scripts/case-runner.mjs
+  artifacts:
+    when: always
+    paths: [devrelay-self-test/]
+    expire_in: 90 days
+
+.devrelay-docker:
+  image: docker:27.5.1-cli
+  tags: [docker, alpine]
+  variables:
+    DOCKER_HOST: unix:///var/run/docker.sock
+
+build-image:
+  extends: .devrelay-docker
+  stage: build
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEVRELAY_INTEGRATION_BRANCH'
+  script:
+    - docker build --pull=false --tag "devrelay-$CI_PROJECT_ID:sha-$CI_COMMIT_SHA" .
+    - docker save --output image.docker.tar "devrelay-$CI_PROJECT_ID:sha-$CI_COMMIT_SHA"
+    - docker image inspect --format '{{.Id}}' "devrelay-$CI_PROJECT_ID:sha-$CI_COMMIT_SHA" > image-id.txt
+  artifacts:
+    paths: [image.docker.tar, image-id.txt]
+    expire_in: 90 days
+
+record-artifacts:
+  extends: .devrelay-cloud
+  stage: package
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEVRELAY_INTEGRATION_BRANCH'
+  needs:
+    - job: build-image
+      artifacts: true
+  script:
+    - node ci/devrelay/scripts/record-cloud-artifacts.mjs
+  artifacts:
+    paths: [devrelay-artifacts.json]
+    expire_in: 90 days
+
+devrelay-deploy-test:
+  extends: .devrelay-docker
+  stage: deploy
+  resource_group: devrelay-test-environment
+  environment:
+    name: devrelay-test
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEVRELAY_INTEGRATION_BRANCH'
+  needs:
+    - job: build-image
+      artifacts: true
+    - job: record-artifacts
+      artifacts: true
+    - job: test
+      artifacts: false
+  script:
+    - sh ci/devrelay/scripts/deploy-runner.sh test
+  artifacts:
+    paths: [devrelay-deployment.json]
+    expire_in: 90 days
+
+devrelay-handoff:
+  extends: .devrelay-cloud
+  stage: handoff
+  environment:
+    name: devrelay-test
+    action: prepare
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEVRELAY_INTEGRATION_BRANCH'
+  script:
+    - node ci/devrelay/scripts/cloud-flow.mjs handoff
+  artifacts:
+    paths: [test-delivery.md, devrelay-handoff.json]
+    expire_in: 90 days
+
+devrelay-accept:
+  manual_confirmation: '确认本轮已按交测清单测试通过？已有退回结论时，请启动新的 develop 流水线重新交测。'
+  extends: .devrelay-cloud
+  stage: acceptance
+  resource_group: devrelay-acceptance
+  environment:
+    name: devrelay-test
+    action: prepare
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEVRELAY_INTEGRATION_BRANCH'
+      when: manual
+      allow_failure: true
+  script:
+    - node ci/devrelay/scripts/cloud-flow.mjs accept
+  artifacts:
+    when: always
+    paths: [devrelay-acceptance*]
+    expire_in: 90 days
+
+devrelay-reject:
+  manual_confirmation: '确认退回本轮交付？请填写 TEST_FINDINGS。历史结论保留，误点后需要新的交测流水线。'
+  extends: .devrelay-cloud
+  stage: acceptance
+  resource_group: devrelay-acceptance
+  environment:
+    name: devrelay-test
+    action: prepare
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEVRELAY_INTEGRATION_BRANCH'
+      when: manual
+      allow_failure: true
+  script:
+    - node ci/devrelay/scripts/cloud-flow.mjs reject
+  artifacts:
+    when: always
+    paths: [devrelay-acceptance*]
+    expire_in: 90 days
+
+devrelay-release-batch:
+  extends: .devrelay-cloud
+  stage: release
+  manual_confirmation: '确认 QA 已通过，发起本流水线全部已验收变更的发布批次？系统会冻结代码、分配版本并生成 main 发布审核 MR。'
+  resource_group: devrelay-release-management
+  environment:
+    name: devrelay-test
+    action: prepare
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEVRELAY_INTEGRATION_BRANCH'
+      when: manual
+      allow_failure: true
+  needs:
+    - job: devrelay-handoff
+      artifacts: true
+  script:
+    - node ci/devrelay/scripts/cloud-flow.mjs release-batch
+  artifacts:
+    when: always
+    paths: [devrelay-release-batch*]
+    expire_in: 90 days
+
+devrelay-fetch-tested-build:
+  extends: .devrelay-cloud
+  stage: package
+  environment:
+    name: production
+    action: prepare
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEVRELAY_RELEASE_BRANCH'
+  script:
+    - node ci/devrelay/scripts/cloud-flow.mjs fetch-tested-build
+  artifacts:
+    paths: [image.docker.tar, devrelay-tested-source.json]
+    expire_in: 90 days
+
+devrelay-deploy-production:
+  extends: .devrelay-docker
+  stage: deploy
+  resource_group: devrelay-production-environment
+  environment:
+    name: production
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEVRELAY_RELEASE_BRANCH'
+  needs:
+    - job: devrelay-fetch-tested-build
+      artifacts: true
+    - job: test
+      artifacts: false
+  script:
+    - sh ci/devrelay/scripts/deploy-runner.sh production
+  artifacts:
+    paths: [devrelay-deployment.json]
+    expire_in: 90 days
+
+devrelay-publish:
+  extends: .devrelay-cloud
+  stage: publish
+  resource_group: devrelay-release-management
+  environment:
+    name: production
+    action: prepare
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEVRELAY_RELEASE_BRANCH'
+  script:
+    - node ci/devrelay/scripts/cloud-flow.mjs publish
+  artifacts:
+    paths: [release-notes.md, devrelay-release.json]
+    expire_in: 365 days

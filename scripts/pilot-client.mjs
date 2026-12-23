@@ -1,0 +1,13 @@
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+const args=process.argv.slice(2);const option=name=>{const i=args.indexOf(name);return i<0?undefined:args[i+1];};
+const source=option('--service-root');if(!source)throw new Error('An explicit candidate --service-root is required');
+const project=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const flow=path.join(project,'.devrelay','flow.json');
+const config=existsSync(flow)?flow:path.join(project,'.devrelay','project.json');
+const child=spawn(process.execPath,[path.resolve(source,'src/server.mjs')],{cwd:project,stdio:'inherit',windowsHide:true,env:{...process.env,DEVRELAY_CONFIG:config,DEVRELAY_SECRETS_FILE:path.join(project,'.devrelay','.env'),DEVRELAY_TRANSPORT:'stdio'}});
+child.on('error',e=>{console.error(e.message);process.exitCode=1;});
+child.on('exit',code=>{process.exitCode=code??1;});
+for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>child.kill(signal));

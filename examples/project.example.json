@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "gitlabUrl": "https://gitlab.example.com",
+  "project": { "name": "My project" },
+  "codeRepository": "team/my-app",
+  "issueProject": "team/my-app",
+  "knowledgeRepository": "team/project-knowledge",
+  "knowledgePath": "projects/my-app",
+  "requiredIssueFields": [
+    "issue_open", "triaged", "requirements", "developer",
+    "expected_completion_date", "acceptance_criteria", "test_owner", "test_environment"
+  ],
+  "projectManagers": ["project-manager"],
+  "requireDesignApproval": true,
+  "requireSelfTestRecord": true,
+  "testDispatchMode": "skip",
+  "requireArtifactManifest": true,
+  "requireTestReport": true
+}

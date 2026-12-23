@@ -1,0 +1,10 @@
+node_modules
+.git
+.env
+.env.*
+tests
+examples
+*.log
+data
+verification
+project.json

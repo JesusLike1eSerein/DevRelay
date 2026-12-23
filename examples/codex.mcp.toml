@@ -1,0 +1,9 @@
+# 合并到目标代码仓的 .codex/config.toml，保留已有配置。
+# 共享服务示例；替换项目绝对路径和服务器 URL。安装脚本可以自动生成。
+[mcp_servers.devrelay]
+command = "node"
+args = ["/absolute/path/to/project/.devrelay/remote-client.mjs", "--config", "/absolute/path/to/project/.devrelay/flow.json", "--url", "https://mcp.example.com/mcp"]
+startup_timeout_sec = 20
+tool_timeout_sec = 120
+
+# 当前项目 .devrelay/.env 保存个人 GITLAB_TOKEN，不能入库。设备授权模式无需填写额外的 MCP Token。

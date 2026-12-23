@@ -1,0 +1,57 @@
+{
+  "name": "devrelay-mcp",
+  "version": "0.6.0-rc.7",
+  "private": true,
+  "type": "module",
+  "description": "DevRelay connects AI coding agents to GitLab issues, reviewed knowledge, CI evidence and delivery workflows over MCP.",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "start:http": "node src/server.mjs --http",
+    "test": "node --test",
+    "check": "node scripts/check.mjs",
+    "doctor": "node src/cli.mjs doctor",
+    "build:package": "node scripts/build-clean-package.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/express": "2.0.2",
+    "@modelcontextprotocol/node": "2.1.2",
+    "@modelcontextprotocol/server": "2.4.0",
+    "yaml": "2.9.1",
+    "zod": "^4.0.0",
+    "@modelcontextprotocol/client": "2.4.0"
+  },
+  "devDependencies": {},
+  "bin": {
+    "devrelay": "scripts/devrelay.mjs"
+  },
+  "files": [
+    "src/",
+    "scripts/",
+    "templates/",
+    "examples/AI-ENTRY-PILOT.md",
+    "examples/AGENTS-APPEND.md",
+    "examples/project.gitignore",
+    ".agents/skills/devrelay-install/",
+    "distribution/manifest.json",
+    "distribution/runtime-lock.json",
+    "distribution/devrelay.config.example.json",
+    "distribution/README.md",
+    "distribution/configuration-guide.md",
+    "AGENTS.md",
+    "全流程接入与发布.md",
+    "distribution/existing-ci-guide.md",
+    "安装与使用手册.md",
+    "distribution/modular-workflow-guide.md",
+    "distribution/devrelay.main-release.example.json",
+    "distribution/solution-guide.md",
+    "distribution/install-use-guide.md",
+    "docs/DevRelay 安装与使用说明.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JesusLike1eSerein/DevRelay.git"
+  }
+}
